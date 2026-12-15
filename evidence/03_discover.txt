@@ -1,0 +1,34 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 3a: ZƏİF server (plc-insecure) - GetEndpoints
+══════════════════════════════════════════════════════════════════════════════
+$ python discover.py --url opc.tcp://plc-insecure:4840
+Server: opc.tcp://plc-insecure:4840  ->  1 endpoint tapıldı
+
+Endpoint 1: SecurityPolicy = None                   SecurityMode = None            SecurityLevel = 0
+            Giriş növləri (UserTokenPolicy): Anonymous(None), UserName(None)
+            Qiymət: ZƏİF -> şifrələmə və imza YOXDUR; anonim giriş icazəlidir; parol AÇIQ MƏTNLƏ göndərilir
+
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 3b: TƏHLÜKƏSİZ server (plc-secure) - GetEndpoints (təhlükəsiz kanal üzərindən)
+══════════════════════════════════════════════════════════════════════════════
+$ python discover.py --url opc.tcp://plc-secure:4840 --secure
+Server: opc.tcp://plc-secure:4840  ->  4 endpoint tapıldı
+
+Endpoint 1: SecurityPolicy = Basic256Sha256         SecurityMode = Sign            SecurityLevel = 50
+            Giriş növləri (UserTokenPolicy): UserName(Basic256Sha256)
+            Qiymət: ORTA -> bütövlük (imza) var, lakin məxfilik (şifrələmə) yoxdur
+
+Endpoint 2: SecurityPolicy = Basic256Sha256         SecurityMode = SignAndEncrypt  SecurityLevel = 70
+            Giriş növləri (UserTokenPolicy): UserName(Basic256Sha256)
+            Qiymət: TƏHLÜKƏSİZ (müasir alqoritm, imza + şifrələmə, istifadəçi doğrulaması tələb olunur)
+
+Endpoint 3: SecurityPolicy = Aes128_Sha256_RsaOaep  SecurityMode = SignAndEncrypt  SecurityLevel = 75
+            Giriş növləri (UserTokenPolicy): UserName(Aes128_Sha256_RsaOaep)
+            Qiymət: TƏHLÜKƏSİZ (müasir alqoritm, imza + şifrələmə, istifadəçi doğrulaması tələb olunur)
+
+Endpoint 4: SecurityPolicy = Aes256_Sha256_RsaPss   SecurityMode = SignAndEncrypt  SecurityLevel = 80
+            Giriş növləri (UserTokenPolicy): UserName(Aes256_Sha256_RsaPss)
+            Qiymət: TƏHLÜKƏSİZ (müasir alqoritm, imza + şifrələmə, istifadəçi doğrulaması tələb olunur)
+

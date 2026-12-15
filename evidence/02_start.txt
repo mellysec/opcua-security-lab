@@ -1,0 +1,26 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 2: Docker imiclərinin qurulması və serverlərin işə salınması
+══════════════════════════════════════════════════════════════════════════════
+$ docker compose build
+ Image opcua-lab-app Built 
+ Image opcua-lab-sniffer Built 
+ Image opcua-lab-app Built 
+ Image opcua-lab-app Built 
+$ docker compose up -d plc-insecure plc-secure
+ Container opcua-plc-secure Created 
+ Container opcua-plc-insecure Created 
+ Container opcua-plc-secure Starting 
+ Container opcua-plc-insecure Starting 
+ Container opcua-plc-secure Started 
+ Container opcua-plc-insecure Started 
+✔ hər iki server işə düşdü
+
+$ docker compose ps
+NAME                 SERVICE        STATUS         PORTS
+opcua-plc-insecure   plc-insecure   Up 2 seconds   0.0.0.0:4840->4840/tcp, [::]:4840->4840/tcp
+opcua-plc-secure     plc-secure     Up 3 seconds   0.0.0.0:4841->4840/tcp, [::]:4841->4840/tcp
+
+$ docker compose logs (serverlərin başlanğıc audit qeydləri)
+2026-12-15 18:57:57Z AUDIT [startup] rejim=secure application_uri=urn:opcua-lab:plc-secure port=4840 endpoints=Aes128_Sha256_RsaOaep/SignAndEncrypt,Aes256_Sha256_RsaPss/SignAndEncrypt,Basic256Sha256/Sign,Basic256Sha256/SignAndEncrypt
+2026-12-15 18:57:57Z AUDIT [startup] rejim=insecure application_uri=urn:opcua-lab:plc-insecure port=4840 endpoints=None/None_

@@ -1,0 +1,33 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 4: ZƏİF serverə hücum (anonim giriş, SecurityPolicy=None)
+══════════════════════════════════════════════════════════════════════════════
+» Hücumçu yalnız şəbəkəyə çıxışı olan istənilən kompüterdir; sertifikat və parol lazım deyil.
+$ python scenarios.py insecure
+──────────────────────────────────────────────────────────────────────────────
+Anonim istifadəçi, şifrəsiz kanal (SecurityPolicy=None): oxuma + təhlükəli yazma
+  Bağlantı : UĞURLU
+  Oxundu   : Temperature          = 95.0
+  Oxundu   : Pressure             = 3.245
+  Oxundu   : Level                = 73.1
+  Oxundu   : SetpointTemperature  = 90.0
+  Oxundu   : OperatorMessage      = Reaktor-1: normal rejim
+  Yazma    : SetpointTemperature -> UĞURLU (yazıldı)
+  Qiymət   : TƏHLÜKƏLİ! zəif konfiqurasiya: nəzarət yoxdur, hücumçu hər şeyi edə bilir
+──────────────────────────────────────────────────────────────────────────────
+Zəif standart parol (admin/admin) ilə giriş, şifrəsiz kanal
+  Bağlantı : UĞURLU
+  Oxundu   : Temperature          = 95.0
+  Oxundu   : Pressure             = 3.236
+  Oxundu   : Level                = 73.17
+  Oxundu   : SetpointTemperature  = 150.0
+  Oxundu   : OperatorMessage      = Reaktor-1: normal rejim
+  Qiymət   : TƏHLÜKƏLİ! zəif konfiqurasiya: nəzarət yoxdur, hücumçu hər şeyi edə bilir
+──────────────────────────────────────────────────────────────────────────────
+
+» Serverin audit jurnalı (zəif server heç nəyi yoxlamır, hər şeyi 'OK' qeyd edir):
+$ docker compose logs plc-insecure | grep AUDIT | tail
+2026-12-15 18:57:57Z AUDIT [startup] rejim=insecure application_uri=urn:opcua-lab:plc-insecure port=4840 endpoints=None/None_
+2026-12-15 18:58:03Z AUDIT [authentication] user=anonim result=OK (yoxlama aparılmır!) note=anonim giriş
+2026-12-15 18:58:03Z AUDIT [write] user=anonim node=ns=2;s=Reaktor1.SetpointTemperature value=150.0 result=OK
+2026-12-15 18:58:03Z AUDIT [authentication] user=admin result=OK (yoxlama aparılmır!) note=parol şəbəkədə açıq mətnlə gəlir

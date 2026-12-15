@@ -1,0 +1,79 @@
+# OPC UA təhlükəsizlik laboratoriyası
+#   plc-insecure : zəif (səhv) konfiqurasiya  - SecurityPolicy=None, anonim giriş
+#   plc-secure   : təhlükəsiz konfiqurasiya   - sertifikat + şifrələmə + istifadəçi/rol
+#   plc-rogue    : saxta server (profile "rogue")
+#   mitm         : hücumçu proksi (profile "attack")
+#   client       : klient alətləri (docker compose run ... client python ...)
+name: opcua-lab
+
+x-app: &app
+  image: opcua-lab-app
+  build:
+    context: .
+    dockerfile: docker/app.Dockerfile
+  user: "${LAB_UID:-1000}:${LAB_GID:-1000}"
+  init: true
+  env_file: lab.env
+  volumes:
+    - ./app:/app:ro
+    - ./pki:/pki
+    - ./logs:/logs
+  networks: [opcua_net]
+
+services:
+  plc-insecure:
+    <<: *app
+    container_name: opcua-plc-insecure
+    hostname: plc-insecure
+    command: python server.py
+    environment:
+      PROFILE: insecure
+    ports:
+      - "4840:4840"
+
+  plc-secure:
+    <<: *app
+    container_name: opcua-plc-secure
+    hostname: plc-secure
+    command: python server.py
+    environment:
+      PROFILE: secure
+    ports:
+      - "4841:4840"
+
+  plc-rogue:
+    <<: *app
+    container_name: opcua-plc-rogue
+    hostname: plc-rogue
+    command: python server.py
+    environment:
+      PROFILE: rogue
+    profiles: ["rogue"]
+
+  mitm:
+    <<: *app
+    container_name: opcua-mitm
+    hostname: mitm
+    command: python mitm_proxy.py
+    environment:
+      MITM_TARGET: ${MITM_TARGET:-plc-insecure}
+      MITM_MODE: ${MITM_MODE:-tamper}
+    profiles: ["attack"]
+
+  client:
+    <<: *app
+    hostname: hmi-client
+    command: python lab_client.py
+    profiles: ["tools"]
+
+  sniffer-build:
+    image: opcua-lab-sniffer
+    build:
+      context: .
+      dockerfile: docker/sniffer.Dockerfile
+    profiles: ["tools"]
+    entrypoint: ["true"]
+
+networks:
+  opcua_net:
+    name: opcua_lab_net

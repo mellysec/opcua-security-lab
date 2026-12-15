@@ -1,0 +1,42 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 9: Təhlükəsiz serverin audit jurnalı (logs/audit-plc-secure.log)
+══════════════════════════════════════════════════════════════════════════════
+» Hər autentifikasiya, sertifikat yoxlaması, avtorizasiya rədd edilməsi və yazma əməliyyatı qeyd olunur.
+$ cut -c1-170 logs/audit-plc-secure.log | tail -n 22
+{"time": "2026-12-15 18:58:15Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:58:16Z", "server": "plc-secure", "category": "authentication", "user": "operator", "result": "DENIED", "reason": "yanlış istifadəçi/parol"}
+{"time": "2026-12-15 18:58:16Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:58:16Z", "server": "plc-secure", "category": "authentication", "user": "operator", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "authentication", "user": "operator", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "authorization", "user": "operator", "action": "Write", "result": "DENIED", "reason": "bu rol yalnız oxuya bilər (ən az imtiyaz pri
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "authentication", "user": "engineer", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "write", "user": "engineer", "node": "ns=2;s=Reaktor1.SetpointTemperature", "value": "88.0", "result": "OK"}
+{"time": "2026-12-15 18:58:27Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-rogue", "thumbprint": "68DEF6875F0DC61F...", "result": "DENIED", "reason": "BadCertific
+{"time": "2026-12-15 18:58:27Z", "server": "plc-secure", "category": "certificate", "note": "sertifikat 'rejected' qovluğuna yazıldı; admin yoxlayıb 'trusted'-a köçürə bilər"}
+{"time": "2026-12-15 18:58:29Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-rogue", "thumbprint": "68DEF6875F0DC61F...", "result": "OK"}
+{"time": "2026-12-15 18:58:29Z", "server": "plc-secure", "category": "authentication", "user": "engineer", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:58:43Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:58:43Z", "server": "plc-secure", "category": "authentication", "user": "engineer", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:58:43Z", "server": "plc-secure", "category": "write", "user": "engineer", "node": "ns=2;s=Reaktor1.SetpointTemperature", "value": "88.0", "result": "OK"}
+{"time": "2026-12-15 18:58:58Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:58:58Z", "server": "plc-secure", "category": "authentication", "user": "operator", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:59:03Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+{"time": "2026-12-15 18:59:03Z", "server": "plc-secure", "category": "authentication", "user": "operator", "role": "User", "result": "OK"}
+{"time": "2026-12-15 18:59:07Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-hmi", "thumbprint": "ECA05C1684F3E409...", "result": "OK"}
+
+» Qeydlərin sayı kateqoriyalar üzrə:
+$ grep -o '"category": "[a-z]*"' logs/audit-plc-secure.log | sort | uniq -c
+      8 "category": "authentication"
+      1 "category": "authorization"
+     12 "category": "certificate"
+      1 "category": "startup"
+      2 "category": "write"
+
+» Rədd edilmiş cəhdlər (hücum izləri):
+$ grep DENIED logs/audit-plc-secure.log | cut -c1-190
+{"time": "2026-12-15 18:58:16Z", "server": "plc-secure", "category": "authentication", "user": "operator", "result": "DENIED", "reason": "yanlış istifadəçi/parol"}
+{"time": "2026-12-15 18:58:17Z", "server": "plc-secure", "category": "authorization", "user": "operator", "action": "Write", "result": "DENIED", "reason": "bu rol yalnız oxuya bilər (ən az i
+{"time": "2026-12-15 18:58:27Z", "server": "plc-secure", "category": "certificate", "app": "urn:opcua-lab:client-rogue", "thumbprint": "68DEF6875F0DC61F...", "result": "DENIED", "reason": "B

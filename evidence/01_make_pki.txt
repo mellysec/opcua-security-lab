@@ -1,0 +1,43 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 1: Sertifikatların (X.509) yaradılması və etibar siyahılarının qurulması
+══════════════════════════════════════════════════════════════════════════════
+» Hər tətbiq üçün 2048-bit RSA açar cütü + SHA-256 imzalı, 365 günlük sertifikat:
+✔ plc-secure  ->  ApplicationUri = urn:opcua-lab:plc-secure
+✔ plc-rogue  ->  ApplicationUri = urn:opcua-lab:plc-secure
+✔ client-hmi  ->  ApplicationUri = urn:opcua-lab:client-hmi
+✔ client-rogue  ->  ApplicationUri = urn:opcua-lab:client-rogue
+» Etibar (trust) siyahıları: yalnız admin tərəfindən təsdiq edilən sertifikatlar 'trusted' qovluğuna qoyulur:
+✔ plc-secure  serveri   etibar edir -> client-hmi        (client-rogue SİYAHIDA YOXDUR)
+✔ client-hmi  klienti   etibar edir -> plc-secure        (plc-rogue    SİYAHIDA YOXDUR)
+
+$ openssl x509 -in pki/plc-secure/own/certs/plc-secure.pem -noout -subject -issuer -dates -ext subjectAltName,keyUsage,extendedKeyUsage
+subject=C=AZ, O=OPC UA Lab, CN=plc-secure
+issuer=C=AZ, O=OPC UA Lab, CN=plc-secure
+notBefore=Dec 15 18:57:51 2026 GMT
+notAfter=Dec 15 18:57:51 2027 GMT
+X509v3 Subject Alternative Name: 
+    URI:urn:opcua-lab:plc-secure, DNS:plc-secure, DNS:localhost, IP Address:127.0.0.1
+X509v3 Key Usage: critical
+    Digital Signature, Non Repudiation, Key Encipherment, Data Encipherment, Certificate Sign
+X509v3 Extended Key Usage: 
+    TLS Web Server Authentication, TLS Web Client Authentication
+
+$ openssl x509 -noout -fingerprint -sha256 (hər sertifikat üçün)
+plc-secure    sha256 Fingerprint=C2:D9:32:8E:D6:C8:94:76:85:45:6B:8C:DD:0B:19:F0:E8:9F:9A:16:45:F8:22:1A:77:3B:78:75:EB:51:96:5F
+plc-rogue     sha256 Fingerprint=7F:E1:E6:5D:E3:B9:18:D1:CA:64:8B:EF:BC:21:68:F3:76:2B:F2:52:3C:C6:C8:E6:95:70:24:77:7D:40:08:A0
+client-hmi    sha256 Fingerprint=42:D3:8F:62:8B:9B:4E:28:4B:DA:1F:94:A3:55:26:A2:9D:2D:96:F1:F4:90:0B:FC:CF:7E:14:6F:E1:F2:F8:0E
+client-rogue  sha256 Fingerprint=C9:F3:40:B3:87:04:26:02:24:6D:45:C3:B8:D0:74:5C:28:9D:5E:94:76:1A:14:D1:06:44:0E:C8:16:C6:33:AF
+
+$ find pki -type f | sort
+pki/client-hmi/own/certs/client-hmi.pem
+pki/client-hmi/own/private/client-hmi.key.pem
+pki/client-hmi/trusted/certs/plc-secure.pem
+pki/client-rogue/own/certs/client-rogue.pem
+pki/client-rogue/own/private/client-rogue.key.pem
+pki/client-rogue/trusted/certs/plc-secure.pem
+pki/plc-rogue/own/certs/plc-rogue.pem
+pki/plc-rogue/own/private/plc-rogue.key.pem
+pki/plc-secure/own/certs/plc-secure.pem
+pki/plc-secure/own/private/plc-secure.key.pem
+pki/plc-secure/trusted/certs/client-hmi.pem

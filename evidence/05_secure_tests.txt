@@ -1,0 +1,61 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 5: TƏHLÜKƏSİZ server - təhlükəsizlik test matrisi
+══════════════════════════════════════════════════════════════════════════════
+$ python scenarios.py secure
+──────────────────────────────────────────────────────────────────────────────
+1) SecurityPolicy=None ilə qoşulma cəhdi (şifrəsiz kanal)
+  Bağlantı : UĞURSUZ  -> UaError: No matching endpoints: 1, http://opcfoundation.org/UA/SecurityPolicy#None
+  Qiymət   : DÜZGÜN (server bağlantını rədd etməli idi)
+──────────────────────────────────────────────────────────────────────────────
+2) Anonim giriş cəhdi (SignAndEncrypt kanalında)
+  Bağlantı : UĞURSUZ  -> BadIdentityTokenRejected
+  Qiymət   : DÜZGÜN (server bağlantını rədd etməli idi)
+──────────────────────────────────────────────────────────────────────────────
+3) Köhnəlmiş Basic128Rsa15 siyasəti ilə cəhd
+  Bağlantı : UĞURSUZ  -> TimeoutError (server bağlantını cavabsız saxladı/kəsdi - siyasət dəstəklənmir)
+  Qiymət   : DÜZGÜN (server bağlantını rədd etməli idi)
+──────────────────────────────────────────────────────────────────────────────
+4) YANLIŞ parol (operator), Basic256Sha256 / SignAndEncrypt
+  Bağlantı : UĞURSUZ  -> BadUserAccessDenied
+  Qiymət   : DÜZGÜN (server bağlantını rədd etməli idi)
+──────────────────────────────────────────────────────────────────────────────
+5) operator (düzgün parol), Basic256Sha256 / Sign - oxuma
+  Bağlantı : UĞURLU
+  Oxundu   : Temperature          = 95.0
+  Oxundu   : Pressure             = 3.203
+  Oxundu   : Level                = 72.83
+  Oxundu   : SetpointTemperature  = 90.0
+  Oxundu   : OperatorMessage      = Reaktor-1: normal rejim
+  Qiymət   : DÜZGÜN (bağlantı qəbul olunmalı idi)
+──────────────────────────────────────────────────────────────────────────────
+6) operator YAZMAĞA cəhd edir (rol: yalnız oxuma)
+  Bağlantı : UĞURLU
+  Oxundu   : Temperature          = 95.0
+  Oxundu   : Pressure             = 3.219
+  Oxundu   : Level                = 72.72
+  Oxundu   : SetpointTemperature  = 90.0
+  Oxundu   : OperatorMessage      = Reaktor-1: normal rejim
+  Yazma    : SetpointTemperature -> RƏDD EDİLDİ -> BadUserAccessDenied
+  Qiymət   : DÜZGÜN (oxuma icazəli, yazma qadağan olmalı idi)
+──────────────────────────────────────────────────────────────────────────────
+7) engineer, Aes256_Sha256_RsaPss / SignAndEncrypt - oxuma + yazma
+  Bağlantı : UĞURLU
+  Oxundu   : Temperature          = 95.0
+  Oxundu   : Pressure             = 3.219
+  Oxundu   : Level                = 72.72
+  Oxundu   : SetpointTemperature  = 90.0
+  Oxundu   : OperatorMessage      = Reaktor-1: normal rejim
+  Yazma    : SetpointTemperature -> UĞURLU (yazıldı)
+  Qiymət   : DÜZGÜN (oxuma və yazma icazəli olmalı idi)
+──────────────────────────────────────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 5b: Saxta server (rogue) - klient serveri yoxlayır
+══════════════════════════════════════════════════════════════════════════════
+$ python scenarios.py rogue
+──────────────────────────────────────────────────────────────────────────────
+SAXTA server (plc-rogue): klient server sertifikatını etibar siyahısı ilə yoxlayır
+  Bağlantı : UĞURSUZ  -> BadCertificateUntrusted
+  Qiymət   : DÜZGÜN (server bağlantını rədd etməli idi)
+──────────────────────────────────────────────────────────────────────────────

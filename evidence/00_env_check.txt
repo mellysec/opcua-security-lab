@@ -1,0 +1,53 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 0: Mühitin yoxlanması
+══════════════════════════════════════════════════════════════════════════════
+$ cat /etc/os-release | head -2
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+$ docker --version && docker compose version
+Docker version 29.9.2, build a82e528
+Docker Compose version v5.6.1
+$ openssl version
+OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+$ docker info --format 'Server: {{.ServerVersion}}  OS: {{.OperatingSystem}}'
+Server: 29.9.2  OS: Docker Desktop
+✔ lab.env hazırdır (parollar fayldan oxunur, əmr sətrində yazılmır)
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 0b: Laboratoriya layihəsinin strukturu
+══════════════════════════════════════════════════════════════════════════════
+$ ls -1
+app
+captures
+docker
+docker-compose.yml
+evidence
+lab.env
+logs
+pki
+scripts
+$ find app docker scripts docker-compose.yml -type f | sort
+app/common.py
+app/discover.py
+app/lab_client.py
+app/mitm_proxy.py
+app/scenarios.py
+app/server.py
+docker-compose.yml
+docker/app.Dockerfile
+docker/sniffer.Dockerfile
+scripts/00_env_check.sh
+scripts/01_make_pki.sh
+scripts/02_start.sh
+scripts/03_discover.sh
+scripts/04_insecure_attack.sh
+scripts/05_secure_tests.sh
+scripts/06_trust_demo.sh
+scripts/07_sniff.sh
+scripts/08_mitm.sh
+scripts/09_audit.sh
+scripts/99_stop.sh
+scripts/_common.sh
+scripts/fmt_audit.py
+scripts/run_all.sh

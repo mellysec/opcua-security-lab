@@ -1,0 +1,42 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 6a: Etibar siyahısında olmayan klient sertifikatı (client-rogue)
+══════════════════════════════════════════════════════════════════════════════
+$ python scenarios.py trust
+──────────────────────────────────────────────────────────────────────────────
+Etibar siyahısında OLMAYAN klient sertifikatı (client-rogue), düzgün istifadəçi/parol
+  Bağlantı : UĞURSUZ  -> BadCertificateUntrusted
+  Qiymət   : DÜZGÜN (server bağlantını rədd etməli idi)
+──────────────────────────────────────────────────────────────────────────────
+
+» Server bu sertifikatı silmədi, 'rejected' qovluğuna yazdı ki, admin baxsın:
+$ ls -l pki/plc-secure/rejected/certs/
+total 4
+-rw-r--r-- 1 melisa melisa 952 Dec 15 22:58 68DEF6875F0DC61FA62A8BBFF7964FD638AA63D9.der
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 6b: Admin sertifikatı yoxlayır (barmaq izi) və 'trusted' siyahısına köçürür
+══════════════════════════════════════════════════════════════════════════════
+$ openssl x509 -inform der -in <rejected sertifikat> -noout -subject -fingerprint -sha256
+subject=C=AZ, O=OPC UA Lab, CN=client-rogue
+sha256 Fingerprint=C9:F3:40:B3:87:04:26:02:24:6D:45:C3:B8:D0:74:5C:28:9D:5E:94:76:1A:14:D1:06:44:0E:C8:16:C6:33:AF
+» Admin barmaq izini klient sahibi ilə (başqa kanaldan) müqayisə edir. Uyğundursa:
+$ cp <rejected sertifikat> pki/plc-secure/trusted/certs/client-rogue.der
+total 8
+-rw-r--r-- 1 melisa melisa 1338 Dec 15 22:57 client-hmi.pem
+-rw-r--r-- 1 melisa melisa  952 Dec 15 22:58 client-rogue.der
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 6c: Eyni klient indi qəbul olunur
+══════════════════════════════════════════════════════════════════════════════
+$ python scenarios.py trust-after
+──────────────────────────────────────────────────────────────────────────────
+Admin sertifikatı 'trusted' siyahısına əlavə etdikdən sonra eyni klient
+  Bağlantı : UĞURLU
+  Oxundu   : Temperature          = 95.0
+  Oxundu   : Pressure             = 3.153
+  Oxundu   : Level                = 71.71
+  Oxundu   : SetpointTemperature  = 88.0
+  Oxundu   : OperatorMessage      = Reaktor-1: normal rejim
+  Qiymət   : DÜZGÜN (bağlantı qəbul olunmalı idi)
+──────────────────────────────────────────────────────────────────────────────

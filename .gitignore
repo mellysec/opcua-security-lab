@@ -1,0 +1,8 @@
+# Sertifikatlar, şəxsi açarlar və test parolları skriptlərlə yenidən yaradılır, repozitoriyaya düşməməlidir
+pki/
+lab.env
+# İş zamanı yaranan fayllar
+logs/
+captures/
+__pycache__/
+*.pyc
