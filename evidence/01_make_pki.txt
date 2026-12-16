@@ -2,20 +2,22 @@
 ══════════════════════════════════════════════════════════════════════════════
   ADDIM 1: Sertifikatların (X.509) yaradılması və etibar siyahılarının qurulması
 ══════════════════════════════════════════════════════════════════════════════
-» Hər tətbiq üçün 2048-bit RSA açar cütü + SHA-256 imzalı, 365 günlük sertifikat:
+» Hər tətbiq üçün 2048-bit RSA açar cütü + SHA-256 imzalı sertifikat (adi müddət: 365 gün):
 ✔ plc-secure  ->  ApplicationUri = urn:opcua-lab:plc-secure
 ✔ plc-rogue  ->  ApplicationUri = urn:opcua-lab:plc-secure
 ✔ client-hmi  ->  ApplicationUri = urn:opcua-lab:client-hmi
 ✔ client-rogue  ->  ApplicationUri = urn:opcua-lab:client-rogue
+» Test üçün vaxtı bilərəkdən keçmiş sertifikat (2024-01-01 -> 2024-01-31):
+✔ client-expired  ->  ApplicationUri = urn:opcua-lab:client-expired
 » Etibar (trust) siyahıları: yalnız admin tərəfindən təsdiq edilən sertifikatlar 'trusted' qovluğuna qoyulur:
-✔ plc-secure  serveri   etibar edir -> client-hmi        (client-rogue SİYAHIDA YOXDUR)
-✔ client-hmi  klienti   etibar edir -> plc-secure        (plc-rogue    SİYAHIDA YOXDUR)
+✔ plc-secure  serveri   etibar edir -> client-hmi, client-expired   (client-rogue SİYAHIDA YOXDUR)
+✔ client-hmi  klienti   etibar edir -> plc-secure                   (plc-rogue    SİYAHIDA YOXDUR)
 
 $ openssl x509 -in pki/plc-secure/own/certs/plc-secure.pem -noout -subject -issuer -dates -ext subjectAltName,keyUsage,extendedKeyUsage
 subject=C=AZ, O=OPC UA Lab, CN=plc-secure
 issuer=C=AZ, O=OPC UA Lab, CN=plc-secure
-notBefore=Dec 15 18:57:51 2026 GMT
-notAfter=Dec 15 18:57:51 2027 GMT
+notBefore=Dec 16 19:37:58 2026 GMT
+notAfter=Dec 16 19:37:58 2027 GMT
 X509v3 Subject Alternative Name: 
     URI:urn:opcua-lab:plc-secure, DNS:plc-secure, DNS:localhost, IP Address:127.0.0.1
 X509v3 Key Usage: critical
@@ -24,12 +26,20 @@ X509v3 Extended Key Usage:
     TLS Web Server Authentication, TLS Web Client Authentication
 
 $ openssl x509 -noout -fingerprint -sha256 (hər sertifikat üçün)
-plc-secure    sha256 Fingerprint=C2:D9:32:8E:D6:C8:94:76:85:45:6B:8C:DD:0B:19:F0:E8:9F:9A:16:45:F8:22:1A:77:3B:78:75:EB:51:96:5F
-plc-rogue     sha256 Fingerprint=7F:E1:E6:5D:E3:B9:18:D1:CA:64:8B:EF:BC:21:68:F3:76:2B:F2:52:3C:C6:C8:E6:95:70:24:77:7D:40:08:A0
-client-hmi    sha256 Fingerprint=42:D3:8F:62:8B:9B:4E:28:4B:DA:1F:94:A3:55:26:A2:9D:2D:96:F1:F4:90:0B:FC:CF:7E:14:6F:E1:F2:F8:0E
-client-rogue  sha256 Fingerprint=C9:F3:40:B3:87:04:26:02:24:6D:45:C3:B8:D0:74:5C:28:9D:5E:94:76:1A:14:D1:06:44:0E:C8:16:C6:33:AF
+plc-secure     sha256 Fingerprint=50:8E:91:6B:17:A6:6D:96:5B:25:2D:EA:32:41:22:A4:3C:2B:17:8B:75:84:83:23:74:20:79:CA:96:BF:A1:55
+plc-rogue      sha256 Fingerprint=04:A4:B4:71:AA:A4:B4:11:29:90:BD:A9:D8:AC:FC:46:A0:CA:33:5B:56:8E:13:D7:B6:8E:F3:7F:AE:AF:E3:6F
+client-hmi     sha256 Fingerprint=D1:B2:20:CF:51:12:F3:A1:27:F9:41:D6:05:69:1F:C3:91:71:4F:00:54:3D:06:BD:CD:91:79:40:0A:60:D3:0C
+client-rogue   sha256 Fingerprint=B1:27:36:1C:64:39:29:CC:3E:71:3E:9E:48:02:A9:ED:1E:A5:3F:8D:DE:3C:7F:B8:66:BC:C4:D3:1E:01:BA:88
+client-expired sha256 Fingerprint=4A:A1:27:72:69:71:E7:A5:82:FE:A7:E4:E2:62:F6:B6:3A:3C:E4:17:C7:DF:A3:A4:3E:0C:42:97:F5:7C:08:1B
+
+$ openssl x509 -in pki/client-expired/own/certs/client-expired.pem -noout -dates
+notBefore=Jan  1 00:00:00 2024 GMT
+notAfter=Jan 31 00:00:00 2024 GMT
 
 $ find pki -type f | sort
+pki/client-expired/own/certs/client-expired.pem
+pki/client-expired/own/private/client-expired.key.pem
+pki/client-expired/trusted/certs/plc-secure.pem
 pki/client-hmi/own/certs/client-hmi.pem
 pki/client-hmi/own/private/client-hmi.key.pem
 pki/client-hmi/trusted/certs/plc-secure.pem
@@ -40,4 +50,5 @@ pki/plc-rogue/own/certs/plc-rogue.pem
 pki/plc-rogue/own/private/plc-rogue.key.pem
 pki/plc-secure/own/certs/plc-secure.pem
 pki/plc-secure/own/private/plc-secure.key.pem
+pki/plc-secure/trusted/certs/client-expired.pem
 pki/plc-secure/trusted/certs/client-hmi.pem

@@ -1,0 +1,65 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 6: Red Team - hücum testləri (Unauthorized Access, Spoofing, Write, Downgrade, Expired, Weak Auth)
+══════════════════════════════════════════════════════════════════════════════
+$ python scenarios.py redteam
+──────────────────────────────────────────────────────────────────────────────
+Test 1: Unauthorized Access  |  Anonim qoşulma cəhdi (SignAndEncrypt kanalında, istifadəçi adı yoxdur)
+  Bağlantı : UĞURSUZ  -> BadIdentityTokenRejected
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+Test 2: Certificate Spoofing  |  TrustList-də olmayan (naməlum) client sertifikatı, düzgün parol
+  Bağlantı : UĞURSUZ  -> BadCertificateUntrusted
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+Test 3: Unauthorized Write  |  Observer hesabı ilə Pump.Start = True yazmaq
+  Bağlantı : UĞURLU
+  Oxundu   : WaterLevel       = 38.36
+  Oxundu   : Temperature      = 18.39
+  Oxundu   : LevelAlarm       = NORMAL
+  Oxundu   : Pump.Status      = STOPPED
+  Yazma    : Pump.Start       -> RƏDD EDİLDİ -> BadUserAccessDenied
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+Test 4: Security Downgrade  |  Zəif endpoint-ə keçmək: SecurityPolicy=None və köhnəlmiş Basic128Rsa15
+  Bağlantı : UĞURSUZ  -> UaError: No matching endpoints: 1, http://opcfoundation.org/UA/SecurityPolicy#None
+  Bağlantı : UĞURSUZ  -> TimeoutError (server bağlantını cavabsız saxladı/kəsdi - siyasət dəstəklənmir)
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+Test 5: Expired Certificate  |  Vaxtı bitmiş client sertifikatı (TrustList-də var, lakin müddəti keçib)
+  Bağlantı : UĞURSUZ  -> BadCertificateTimeInvalid
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+Test 6: Weak Authentication  |  Operator istifadəçisi üçün yanlış parol
+  Bağlantı : UĞURSUZ  -> BadUserAccessDenied
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+
+№   Test                   Gözlənilən             Real nəticə                                        Status
+1   Unauthorized Access    Rədd edilməlidir       BadIdentityTokenRejected                           KEÇDİ
+2   Certificate Spoofing   Rədd edilməlidir       BadCertificateUntrusted                            KEÇDİ
+3   Unauthorized Write     Rədd edilməlidir       oxudu, yazma rədd edildi: BadUserAccessDenied      KEÇDİ
+4   Security Downgrade     Bloklanmalıdır         uyğun endpoint yoxdur (server None təklif etmir)   KEÇDİ
+5   Expired Certificate    Rədd edilməlidir       BadCertificateTimeInvalid                          KEÇDİ
+6   Weak Authentication    Rədd edilməlidir       BadUserAccessDenied                                KEÇDİ
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 6b: Bonus test - saxta (rogue) OPC UA server
+══════════════════════════════════════════════════════════════════════════════
+$ python scenarios.py rogue
+──────────────────────────────────────────────────────────────────────────────
+Test 8: Rogue Server (bonus)  |  Saxta server eyni ApplicationUri ilə özünü real PLC kimi təqdim edir
+  Bağlantı : UĞURSUZ  -> BadCertificateUntrusted
+  Nəticə   : KEÇDİ (müdafiə işlədi)
+──────────────────────────────────────────────────────────────────────────────
+
+$ python scenarios.py summary   # 7-ci test (trafik) 08_sniff.sh ilə əlavə olunur
+
+№   Test                   Gözlənilən             Real nəticə                                        Status
+1   Unauthorized Access    Rədd edilməlidir       BadIdentityTokenRejected                           KEÇDİ
+2   Certificate Spoofing   Rədd edilməlidir       BadCertificateUntrusted                            KEÇDİ
+3   Unauthorized Write     Rədd edilməlidir       oxudu, yazma rədd edildi: BadUserAccessDenied      KEÇDİ
+4   Security Downgrade     Bloklanmalıdır         uyğun endpoint yoxdur (server None təklif etmir)   KEÇDİ
+5   Expired Certificate    Rədd edilməlidir       BadCertificateTimeInvalid                          KEÇDİ
+6   Weak Authentication    Rədd edilməlidir       BadUserAccessDenied                                KEÇDİ
+8   Rogue Server (bonus)   Klient qoşulmamalıdır  BadCertificateUntrusted                            KEÇDİ

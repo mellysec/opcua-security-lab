@@ -12,8 +12,8 @@ docker info --format 'Server: {{.ServerVersion}}  OS: {{.OperatingSystem}}'
 if [ ! -f lab.env ]; then
   note "lab.env yaradılır (təsadüfi test parolları; yalnız laboratoriya üçün)"
   {
+    echo "LAB_PW_OBSERVER=Ob-$(openssl rand -hex 6)"
     echo "LAB_PW_OPERATOR=Op-$(openssl rand -hex 6)"
-    echo "LAB_PW_ENGINEER=En-$(openssl rand -hex 6)"
     echo "LAB_PW_ADMIN=Ad-$(openssl rand -hex 6)"
     echo "LAB_PW_INSECURE=admin"
   } > lab.env

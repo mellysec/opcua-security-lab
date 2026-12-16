@@ -32,3 +32,22 @@ Endpoint 4: SecurityPolicy = Aes256_Sha256_RsaPss   SecurityMode = SignAndEncryp
             Giriş növləri (UserTokenPolicy): UserName(Aes256_Sha256_RsaPss)
             Qiymət: TƏHLÜKƏSİZ (müasir alqoritm, imza + şifrələmə, istifadəçi doğrulaması tələb olunur)
 
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 3c: Address Space - Factory / Tank, Pump, Security (observer hesabı ilə)
+══════════════════════════════════════════════════════════════════════════════
+$ python browse.py --url opc.tcp://plc-secure:4840 --user observer
+Address Space: opc.tcp://plc-secure:4840  (istifadəçi: observer, namespace index = 2)
+Objects
+└─ Factory
+   ├─ Tank
+   │  ├─ WaterLevel       = 41.0                         Double   [yalnız oxuma]
+   │  ├─ Temperature      = 18.58                        Double   [yalnız oxuma]
+   │  └─ LevelAlarm       = 'NORMAL'                     String   [yalnız oxuma]
+   ├─ Pump
+   │  ├─ Status           = 'STOPPED'                    String   [yalnız oxuma]
+   │  └─ Start            = False                        Boolean  [yazıla bilər]
+   └─ Security
+      ├─ Alarm            = 'OK'                         String   [yalnız oxuma]
+      ├─ AccessLog        = '19:38:06 startup - '        String   [yalnız oxuma]
+      └─ HighLevelLimit   = 90.0                         Double   [yazıla bilər]

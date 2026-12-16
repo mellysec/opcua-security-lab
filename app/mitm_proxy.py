@@ -2,9 +2,11 @@
 
 Klient ilə server arasında dayanır (real şəbəkədə ARP spoofing, səhv marşrut və s. ilə əldə edilir).
 Rejimlər (MITM_MODE):
-  tamper : serverdən klientə gedən trafikdə temperatur dəyərinin (95.0) baytlarını axtarıb 25.0 ilə əvəz edir
+  tamper : serverdən klientə gedən trafikdə su səviyyəsi dəyərinin (85.0) baytlarını axtarıb 20.0 ilə əvəz edir
   blind  : baytları oxumadan, serverdən gələn hər mesajda bir bit çevirir (kor dəyişdirmə)
   passive: yalnız dinləyir
+
+Ssenari: operator çəndə su az olduğunu düşünüb nasosu işə salır, çən isə əslində doludur (daşma təhlükəsi).
 """
 import asyncio
 import os
@@ -15,8 +17,8 @@ import common as C
 
 TARGET = os.environ.get("MITM_TARGET", "plc-insecure")
 MODE = os.environ.get("MITM_MODE", "tamper")
-FIND = struct.pack("<d", float(os.environ.get("MITM_FIND", "95.0")))
-FAKE = struct.pack("<d", float(os.environ.get("MITM_REPLACE", "25.0")))
+FIND = struct.pack("<d", float(os.environ.get("MITM_FIND", str(C.FROZEN_LEVEL))))
+FAKE = struct.pack("<d", float(os.environ.get("MITM_REPLACE", "20.0")))
 PRINTABLE = re.compile(rb"[ -~]{7,}")
 
 
@@ -42,7 +44,7 @@ async def pipe(reader, writer, direction, stats):
                     n = data.count(FIND)
                     data = data.replace(FIND, FAKE)
                     stats["tampered"] += n
-                    log(C.yellow(f"serverdən gələn mesajda 95.0 dəyəri TAPILDI və 25.0 ilə əvəz edildi ({n}x)"))
+                    log(C.yellow(f"serverdən gələn mesajda 85.0 dəyəri TAPILDI və 20.0 ilə əvəz edildi ({n}x)"))
                 elif MODE == "blind" and chunk_no >= 3 and len(data) > 60:
                     b = bytearray(data)
                     b[len(b) // 2] ^= 0x01

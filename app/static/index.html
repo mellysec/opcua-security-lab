@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Su çəni nəzarət sistemi (SCADA/HMI)</title>
+<style>
+  :root {
+    --g900:#0f3d27; --g800:#14502f; --g700:#1b5e20; --g600:#2e7d32; --g100:#e3f1e5; --g50:#f1f8f2;
+    --ink:#1d2b22; --muted:#5d6f63; --line:#d5e2d8; --bg:#eef3ef; --card:#ffffff;
+    --water:#3d9be0; --red:#c62828; --amber:#e08a00; --blue:#2c6fb7;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); font-size:15px; }
+  header { background:linear-gradient(90deg,var(--g900),var(--g700)); color:#fff; padding:12px 24px; display:flex; align-items:center; gap:18px; }
+  header .logo { width:42px; height:42px; background:rgba(255,255,255,.14); border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  header h1 { margin:0; font-size:20px; font-weight:600; letter-spacing:.2px; }
+  header .sub { font-size:12.5px; opacity:.8; margin-top:2px; }
+  header .spacer { flex:1; }
+  .ctl { display:flex; flex-direction:column; font-size:11.5px; gap:3px; }
+  .ctl label { opacity:.75; text-transform:uppercase; letter-spacing:.6px; font-size:10.5px; }
+  .ctl select { background:rgba(255,255,255,.95); color:var(--ink); border:0; border-radius:7px; padding:7px 10px; font-size:14px; min-width:190px; }
+  .conn { display:flex; align-items:center; gap:7px; font-size:13px; padding:8px 12px; background:rgba(255,255,255,.12); border-radius:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#9e9e9e; }
+  .dot.on { background:#69f0ae; box-shadow:0 0 8px #69f0ae; }
+  .dot.off { background:#ff5252; }
+  nav { background:#fff; border-bottom:1px solid var(--line); padding:0 24px; display:flex; gap:4px; }
+  nav button { background:none; border:0; padding:13px 16px; font-size:14.5px; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; font-family:inherit; }
+  nav button.active { color:var(--g700); border-bottom-color:var(--g600); font-weight:600; }
+  main { padding:20px 24px 28px; max-width:1500px; margin:0 auto; }
+  .tab { display:none; } .tab.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h2 { margin:0 0 10px; font-size:15px; color:var(--g700); font-weight:600; }
+  .grid { display:grid; gap:16px; }
+  .banner { border-radius:10px; padding:11px 16px; font-size:14.5px; display:flex; gap:10px; align-items:center; margin-bottom:16px; }
+  .banner.ok { background:var(--g100); border:1px solid #b6d8bb; color:var(--g800); }
+  .banner.bad { background:#fdecea; border:1px solid #f1b0ab; color:#8e1b14; }
+  .banner b { font-weight:600; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
+  .kpi .val { font-size:30px; font-weight:600; margin-top:6px; }
+  .kpi .val small { font-size:15px; color:var(--muted); font-weight:400; }
+  .kpi .sub { font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .chip { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12.5px; font-weight:600; }
+  .chip.ok { background:#dff2e1; color:#1b5e20; } .chip.bad { background:#fde0dd; color:#a1251b; }
+  .chip.warn { background:#fff0d1; color:#8a5a00; } .chip.info { background:#e3edf8; color:#1f4f86; }
+  .lamp { display:inline-block; width:14px; height:14px; border-radius:50%; background:#b0bdb3; margin-right:8px; vertical-align:middle; }
+  .lamp.run { background:#43a047; box-shadow:0 0 10px #43a047; }
+  button.act { font-family:inherit; font-size:15px; padding:11px 20px; border-radius:9px; border:0; cursor:pointer; font-weight:600; }
+  button.start { background:var(--g600); color:#fff; } button.stop { background:#fff; color:#a1251b; border:1.5px solid #d99690; }
+  button.save { background:var(--blue); color:#fff; padding:9px 16px; font-size:14px; }
+  button.act:hover { filter:brightness(.94); }
+  .msg { margin-top:12px; padding:10px 13px; border-radius:8px; font-size:14px; line-height:1.4; min-height:20px; }
+  .msg.ok { background:var(--g100); color:var(--g800); } .msg.bad { background:#fdecea; color:#8e1b14; border:1px solid #f1b0ab; }
+  input[type=number] { font-family:inherit; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:110px; }
+  table { border-collapse:collapse; width:100%; }
+  th { text-align:left; font-size:13px; font-weight:600; color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--line); }
+  td { padding:9px 10px; border-bottom:1px solid #e8efe9; font-size:14px; vertical-align:top; }
+  .mono { font-family:Consolas,"Cascadia Mono","Courier New",monospace; font-size:12.5px; }
+  .log { background:#14201a; color:#cfe9d4; border-radius:10px; padding:12px 14px; max-height:330px; overflow:hidden; line-height:1.55; }
+  .log .t { color:#7fa98a; } .log .bad { color:#ff8a80; } .log .good { color:#8be59b; } .log .wr { color:#ffd180; }
+  .two { grid-template-columns:1.05fr 1.5fr; } .cols2 { grid-template-columns:1fr 1fr; } .cols3 { grid-template-columns:repeat(3,1fr); }
+  .hint { font-size:13px; color:var(--muted); line-height:1.45; }
+  .perm { font-size:13px; margin-top:12px; color:var(--muted); }
+  svg text { font-family:"Segoe UI",Arial,sans-serif; }
+  @keyframes flow { to { stroke-dashoffset:-24; } }
+  .flowing { animation:flow .7s linear infinite; }
+  @keyframes wave { from { transform:translateX(0); } to { transform:translateX(-60px); } }
+  .wave { animation:wave 2.4s linear infinite; }
+  .bigstat { font-size:34px; font-weight:700; }
+  .matrix th { text-transform:none; letter-spacing:0; font-size:13px; }
+  .matrix td, .matrix th { text-align:center; } .matrix td:first-child, .matrix th:first-child { text-align:left; }
+  .small { font-size:12.5px; color:var(--muted); }
+  @media (max-width:1100px) {
+    .two, .cols2, .cols3 { grid-template-columns:1fr; }
+    .kpis { grid-template-columns:repeat(2,1fr); }
+    header { flex-wrap:wrap; }
+    main { padding:14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="26" height="26" viewBox="0 0 26 26"><rect x="5" y="3" width="16" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 12 Q9 9 13 12 T21 12 V20 a3 3 0 0 1 -3 3 H8 a3 3 0 0 1 -3 -3 Z" fill="#9bd0ff"/></svg>
+  </div>
+  <div>
+    <h1>Su çəni nəzarət sistemi</h1>
+    <div class="sub">SCADA / HMI · OPC UA vasitəsilə · laboratoriya mühiti</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="ctl"><label>OPC UA serveri</label>
+    <select id="selTarget">
+      <option value="secure">plc-secure (təhlükəsiz konfiqurasiya)</option>
+      <option value="insecure">plc-insecure (zəif konfiqurasiya)</option>
+    </select></div>
+  <div class="ctl"><label>İstifadəçi / rol</label>
+    <select id="selRole">
+      <option value="observer">observer (Observer)</option>
+      <option value="operator">operator (Operator)</option>
+      <option value="admin">admin (Administrator)</option>
+    </select></div>
+  <div class="conn"><span class="dot" id="dot"></span><span id="connText">qoşulur...</span></div>
+</header>
+<nav id="nav">
+  <button data-tab="process" class="active">Proses (HMI)</button>
+  <button data-tab="security">Təhlükəsizlik monitorinqi</button>
+  <button data-tab="redteam">Red Team testləri</button>
+  <button data-tab="rbac">RBAC icazə matrisi</button>
+  <button data-tab="certs">Sertifikatlar və endpoint-lər</button>
+</nav>
+<main>
+
+<!-- ============================ PROSES ============================ -->
+<section class="tab active" id="tab-process">
+  <div id="chanBanner" class="banner ok"></div>
+  <div class="grid two">
+    <div class="card" style="padding-bottom:6px">
+      <h2>Texnoloji sxem: su çəni və nasos</h2>
+      <svg id="tank" viewBox="0 0 400 430" width="100%" style="max-height:470px">
+        <defs>
+          <clipPath id="clipTank"><rect x="110" y="50" width="190" height="310" rx="16"/></clipPath>
+        </defs>
+        <!-- giriş boru xətti -->
+        <path d="M14 96 H110" stroke="#9aa9a0" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <path id="inflow" d="M14 96 H110" stroke="#fff" stroke-width="3" stroke-dasharray="8 16" fill="none" opacity="0"/>
+        <text x="14" y="54" font-size="12" fill="#5d6f63">giriş borusu</text>
+        <!-- nasos -->
+        <circle id="pumpCircle" cx="62" cy="96" r="26" fill="#cfd8d2" stroke="#6b7c71" stroke-width="3"/>
+        <path d="M52 86 L74 96 L52 106 Z" fill="#6b7c71" id="pumpTri"/>
+        <text id="pumpLbl" x="62" y="143" text-anchor="middle" font-size="13" font-weight="600" fill="#5d6f63">DAYANIB</text>
+        <!-- çən -->
+        <g clip-path="url(#clipTank)">
+          <rect x="110" y="50" width="190" height="310" fill="#f4f8f5"/>
+          <rect id="water" x="110" y="200" width="190" height="160" fill="var(--water)" opacity=".85"/>
+          <g id="waveG" class="wave"><path id="wave" d="" fill="var(--water)" opacity=".85"/></g>
+        </g>
+        <rect x="110" y="50" width="190" height="310" rx="16" fill="none" stroke="#35463b" stroke-width="5"/>
+        <!-- limit xətləri -->
+        <line id="hiLine" x1="104" x2="306" y1="80" y2="80" stroke="#c62828" stroke-width="2" stroke-dasharray="6 5"/>
+        <text id="hiTxt" x="312" y="84" font-size="12" fill="#c62828">yuxarı limit</text>
+        <line id="loLine" x1="104" x2="306" y1="313" y2="313" stroke="#e08a00" stroke-width="2" stroke-dasharray="6 5"/>
+        <text id="loTxt" x="312" y="317" font-size="12" fill="#b66f00">aşağı limit</text>
+        <text id="lvlBig" x="205" y="222" text-anchor="middle" font-size="40" font-weight="700" fill="#10311f">--</text>
+        <text x="205" y="246" text-anchor="middle" font-size="13" fill="#10311f" opacity=".75">su səviyyəsi</text>
+        <!-- çıxış -->
+        <path d="M300 335 H372" stroke="#9aa9a0" stroke-width="12" stroke-linecap="round" fill="none"/>
+        <text x="372" y="360" text-anchor="end" font-size="12" fill="#5d6f63">istehlak xətti</text>
+        <!-- ayaqlar -->
+        <rect x="130" y="360" width="14" height="30" fill="#6b7c71"/><rect x="266" y="360" width="14" height="30" fill="#6b7c71"/>
+        <rect x="110" y="388" width="190" height="8" rx="3" fill="#6b7c71"/>
+      </svg>
+    </div>
+
+    <div class="grid" style="align-content:start">
+      <div class="kpis">
+        <div class="card kpi"><div class="lbl">Su səviyyəsi</div><div class="val"><span id="kLevel">--</span> <small>%</small></div><div class="sub">Factory.Tank.WaterLevel</div></div>
+        <div class="card kpi"><div class="lbl">Temperatur</div><div class="val"><span id="kTemp">--</span> <small>°C</small></div><div class="sub">Factory.Tank.Temperature</div></div>
+        <div class="card kpi"><div class="lbl">Nasos</div><div class="val" style="font-size:22px;margin-top:11px"><span class="lamp" id="kLamp"></span><span id="kPump">--</span></div><div class="sub">Factory.Pump.Status</div></div>
+        <div class="card kpi"><div class="lbl">Səviyyə həyəcanı</div><div class="val" style="font-size:20px;margin-top:11px"><span class="chip ok" id="kAlarm">--</span></div><div class="sub">Factory.Tank.LevelAlarm</div></div>
+      </div>
+
+      <div class="grid cols2">
+        <div class="card">
+          <h2>Nasos idarəsi</h2>
+          <div style="display:flex;gap:10px">
+            <button class="act start" id="btnOn">Nasosu işə sal</button>
+            <button class="act stop" id="btnOff">Nasosu dayandır</button>
+          </div>
+          <div class="msg" id="pumpMsg"></div>
+          <div class="perm" id="permHint"></div>
+        </div>
+        <div class="card">
+          <h2>Konfiqurasiya (Administrator)</h2>
+          <div class="hint" style="margin-bottom:10px">Yuxarı səviyyə limiti: bu həddə çatanda PLC nasosu avtomatik dayandırır.</div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <input type="number" id="limitVal" value="90" min="50" max="99" step="1"> <span>%</span>
+            <button class="act save" id="btnLimit">Yadda saxla</button>
+          </div>
+          <div class="msg" id="limitMsg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Son 90 saniyədə su səviyyəsi</h2>
+        <svg id="chart" viewBox="0 0 760 150" width="100%" height="150"></svg>
+        <div class="small" id="secLine" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TƏHLÜKƏSİZLİK ============================ -->
+<section class="tab" id="tab-security">
+  <div class="banner ok"><span><b>Blue Team:</b> server hər hadisəni audit jurnalına yazır, <span class="mono">detector.py</span> isə jurnalı oxuyub şübhəli halları xəbərdarlığa çevirir.</span></div>
+  <div class="grid cols3" style="margin-bottom:16px">
+    <div class="card"><div class="small">YÜKSƏK (HIGH)</div><div class="bigstat" style="color:var(--red)" id="cHigh">0</div></div>
+    <div class="card"><div class="small">ORTA (MEDIUM)</div><div class="bigstat" style="color:var(--amber)" id="cMed">0</div></div>
+    <div class="card"><div class="small">MƏLUMAT (INFO)</div><div class="bigstat" style="color:var(--blue)" id="cInfo">0</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr">
+    <div class="card"><h2>Son təhlükəsizlik xəbərdarlıqları</h2>
+      <table><thead><tr><th style="width:82px">Vaxt</th><th style="width:96px">Səviyyə</th><th>Hadisə</th></tr></thead><tbody id="alertRows"></tbody></table></div>
+    <div class="card"><h2>Audit jurnalı (son qeydlər)</h2><div class="log mono" id="auditLog"></div></div>
+  </div>
+</section>
+
+<!-- ============================ RED TEAM ============================ -->
+<section class="tab" id="tab-redteam">
+  <div class="banner ok"><span><b>Red Team:</b> öz qurduğumuz serverə qarşı aparılan hücum testləri. Hər testin gözlənilən nəticəsi əvvəlcədən yazılıb, real nəticə ilə müqayisə olunur.</span></div>
+  <div class="card"><table><thead><tr><th style="width:36px">№</th><th style="width:190px">Test</th><th>Ssenari</th><th style="width:170px">Gözlənilən</th><th style="width:300px">Real nəticə</th><th style="width:110px">Status</th></tr></thead><tbody id="rtRows"></tbody></table>
+  <div class="small" id="rtNote" style="margin-top:10px"></div></div>
+</section>
+
+<!-- ============================ RBAC ============================ -->
+<section class="tab" id="tab-rbac">
+  <div class="banner ok"><span><b>Rola əsaslanan giriş nəzarəti (RBAC):</b> hər istifadəçi real olaraq üç əməliyyatı sınadı. Cədvəldəki nəticələr serverin cavabıdır.</span></div>
+  <div class="grid cols2">
+    <div class="card"><h2>Planlaşdırılan icazə matrisi</h2>
+      <table class="matrix"><thead><tr><th>Rol</th><th>Oxuma</th><th>Pump.Start</th><th>HighLevelLimit</th></tr></thead><tbody>
+        <tr><td>Observer</td><td><span class="chip ok">Read</span></td><td><span class="chip bad">yox</span></td><td><span class="chip bad">yox</span></td></tr>
+        <tr><td>Operator</td><td><span class="chip ok">Read</span></td><td><span class="chip ok">Write</span></td><td><span class="chip bad">yox</span></td></tr>
+        <tr><td>Administrator</td><td><span class="chip ok">Read</span></td><td><span class="chip ok">Write</span></td><td><span class="chip ok">Write + konfiqurasiya</span></td></tr>
+      </tbody></table></div>
+    <div class="card"><h2>Real test nəticəsi (serverin cavabı)</h2>
+      <table class="matrix"><thead><tr><th>İstifadəçi</th><th>Read</th><th>Write Pump.Start</th><th>Write HighLevelLimit</th></tr></thead><tbody id="rbacRows"></tbody></table>
+      <div class="small" id="rbacNote" style="margin-top:10px"></div></div>
+  </div>
+</section>
+
+<!-- ============================ SERTİFİKATLAR ============================ -->
+<section class="tab" id="tab-certs">
+  <div class="grid cols2" style="margin-bottom:16px">
+    <div class="card"><h2>plc-secure: etibar edilən (trusted) sertifikatlar</h2><table><thead><tr><th>Tətbiq (CN)</th><th>SHA-256 barmaq izi</th><th>Bitmə</th></tr></thead><tbody id="trustedRows"></tbody></table></div>
+    <div class="card"><h2>plc-secure: rədd edilən (rejected) sertifikatlar</h2><table><thead><tr><th>Tətbiq (CN)</th><th>SHA-256 barmaq izi</th><th>Bitmə</th></tr></thead><tbody id="rejectedRows"></tbody></table>
+      <div class="small" id="rejNote" style="margin-top:8px"></div></div>
+  </div>
+  <div class="grid cols2">
+    <div class="card"><h2>Endpoint-lər: plc-secure (təhlükəsiz)</h2><table><thead><tr><th>SecurityPolicy</th><th>SecurityMode</th><th>Giriş növü</th></tr></thead><tbody id="epSecure"></tbody></table></div>
+    <div class="card"><h2>Endpoint-lər: plc-insecure (zəif)</h2><table><thead><tr><th>SecurityPolicy</th><th>SecurityMode</th><th>Giriş növü</th></tr></thead><tbody id="epInsecure"></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const q = new URLSearchParams(location.search);
+let target = q.get("target") || "secure", role = q.get("role") || "operator", tab = q.get("tab") || "process";
+const hist = []; let reqId = 0;
+const PERM = {
+  observer: "Rol: Observer. Gözlənilən icazə: yalnız oxuma. Yazmağa cəhd etsəniz server rədd etməlidir.",
+  operator: "Rol: Operator. Gözlənilən icazə: oxuma və nasos komandası. Konfiqurasiya düyünləri qadağandır.",
+  admin: "Rol: Administrator. Gözlənilən icazə: oxuma, nasos komandası və konfiqurasiya.",
+};
+
+$("#selTarget").value = target; $("#selRole").value = role;
+$("#selTarget").onchange = (e) => { target = e.target.value; hist.length = 0; clearMsgs(); poll(); };
+$("#selRole").onchange = (e) => { role = e.target.value; clearMsgs(); poll(); };
+function clearMsgs() { for (const id of ["pumpMsg", "limitMsg"]) { $("#" + id).textContent = ""; $("#" + id).className = "msg"; } }
+document.querySelectorAll("#nav button").forEach((b) => b.onclick = () => setTab(b.dataset.tab));
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
+  document.querySelectorAll(".tab").forEach((s) => s.classList.toggle("active", s.id === "tab-" + t));
+  loadTab();
+}
+
+// ---------------- Proses ----------------
+function wavePath(y) {
+  let d = `M50 ${y}`;
+  for (let i = 0; i < 9; i++) d += " q15 -7 30 0 t30 0";
+  return d + " V400 H50 Z";
+}
+function levelToY(p) { return 50 + 310 * (1 - Math.max(0, Math.min(100, p)) / 100); }
+
+function renderState(s) {
+  const ch = s.channel, v = s.values || {};
+  $("#dot").className = "dot " + (s.connected ? "on" : "off");
+  $("#connText").textContent = s.connected ? `qoşulub · ${ch.server}` : "bağlantı yoxdur";
+  const b = $("#chanBanner");
+  if (!s.connected) {
+    b.className = "banner bad"; b.innerHTML = `<span><b>OPC UA serverinə qoşulmaq alınmadı:</b> ${esc(s.error || "")}</span>`;
+  } else if (ch.secure) {
+    b.className = "banner ok";
+    b.innerHTML = `<span><b>Təhlükəsiz kanal:</b> ${ch.policy} / ${ch.mode} · istifadəçi: <b>${esc(ch.user)}</b> · rol: <b>${esc(ch.role)}</b> · server sertifikatı yoxlanıb, trafik şifrələnir</span>`;
+  } else {
+    b.className = "banner bad";
+    b.innerHTML = `<span><b>DİQQƏT, ZƏİF KONFİQURASİYA:</b> kanal şifrələnməyib (SecurityPolicy=None), giriş anonimdir. Şəbəkədəki hər kəs dəyərləri görə və dəyişə bilər.</span>`;
+  }
+  $("#permHint").textContent = ch.secure ? PERM[role] : "Zəif serverdə rol yoxlanışı yoxdur: hər kəs nasosu idarə edə və limiti dəyişə bilər.";
+  if (!s.connected) return;
+  const lvl = Number(v.WaterLevel), hi = Number(v.HighLevelLimit) || 90;
+  $("#kLevel").textContent = lvl.toFixed(1);
+  $("#kTemp").textContent = Number(v.Temperature).toFixed(1);
+  const run = v["Pump.Status"] === "RUNNING";
+  $("#kPump").textContent = run ? "İŞLƏYİR" : "DAYANIB";
+  $("#kLamp").className = "lamp" + (run ? " run" : "");
+  const al = v.LevelAlarm;
+  const ak = $("#kAlarm"); ak.textContent = al;
+  ak.className = "chip " + (al === "NORMAL" ? "ok" : al === "HIGH_LEVEL" ? "bad" : "warn");
+  // sxem
+  const y = levelToY(lvl);
+  $("#water").setAttribute("y", y); $("#water").setAttribute("height", 360 - y + 2);
+  $("#wave").setAttribute("d", wavePath(y));
+  $("#lvlBig").textContent = lvl.toFixed(1) + " %";
+  const col = al === "HIGH_LEVEL" ? "#e0612b" : al === "LOW_LEVEL" ? "#e0a82b" : "#3d9be0";
+  $("#water").setAttribute("fill", col); $("#wave").setAttribute("fill", col);
+  $("#hiLine").setAttribute("y1", levelToY(hi)); $("#hiLine").setAttribute("y2", levelToY(hi));
+  $("#hiTxt").setAttribute("y", levelToY(hi) + 4); $("#hiTxt").textContent = `yuxarı limit ${hi.toFixed(0)}%`;
+  $("#pumpCircle").setAttribute("fill", run ? "#a5d6a7" : "#cfd8d2"); $("#pumpCircle").setAttribute("stroke", run ? "#2e7d32" : "#6b7c71");
+  $("#pumpTri").setAttribute("fill", run ? "#2e7d32" : "#6b7c71");
+  $("#pumpLbl").textContent = run ? "İŞLƏYİR" : "DAYANIB"; $("#pumpLbl").setAttribute("fill", run ? "#2e7d32" : "#5d6f63");
+  const inflow = $("#inflow"); inflow.setAttribute("opacity", run ? "1" : "0"); inflow.classList.toggle("flowing", run);
+  if (document.activeElement !== $("#limitVal")) $("#limitVal").value = hi;
+  $("#secLine").textContent = `Security.Alarm: ${v["Security.Alarm"]}   ·   Security.AccessLog: ${v["Security.AccessLog"]}`;
+  hist.push(lvl); if (hist.length > 90) hist.shift();
+  drawChart(hi);
+}
+function drawChart(hi) {
+  const W = 760, H = 150, pad = 28;
+  const X = (i) => pad + (i * (W - pad - 8)) / 89, Y = (p) => 8 + (H - 30) * (1 - p / 100);
+  let g = "";
+  for (const t of [0, 25, 50, 75, 100]) g += `<line x1="${pad}" x2="${W - 8}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e3ebe5"/><text x="2" y="${Y(t) + 4}" font-size="11" fill="#7d8c82">${t}</text>`;
+  g += `<line x1="${pad}" x2="${W - 8}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="#c62828" stroke-dasharray="5 4"/>`;
+  g += `<line x1="${pad}" x2="${W - 8}" y1="${Y(15)}" y2="${Y(15)}" stroke="#e08a00" stroke-dasharray="5 4"/>`;
+  const pts = hist.map((p, i) => `${X(i + 90 - hist.length)},${Y(p)}`).join(" ");
+  g += `<polyline points="${pts}" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-linejoin="round"/>`;
+  $("#chart").innerHTML = g;
+}
+async function poll() {
+  const id = ++reqId;
+  try {
+    const r = await fetch(`/api/state?target=${target}&role=${role}`);
+    const s = await r.json();
+    if (id === reqId) renderState(s);
+  } catch (e) { if (id === reqId) { $("#dot").className = "dot off"; $("#connText").textContent = "dashboard ilə əlaqə yoxdur"; } }
+}
+async function send(path, body, msgEl) {
+  const el = $("#" + msgEl); el.className = "msg"; el.textContent = "göndərilir...";
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target, role, ...body }) });
+    const j = await r.json();
+    el.className = "msg " + (j.ok ? "ok" : "bad"); el.textContent = (j.ok ? "✔ " : "✘ ") + j.message;
+  } catch (e) { el.className = "msg bad"; el.textContent = "✘ dashboard ilə əlaqə yoxdur"; }
+  poll();
+}
+$("#btnOn").onclick = () => send("/api/pump", { start: true }, "pumpMsg");
+$("#btnOff").onclick = () => send("/api/pump", { start: false }, "pumpMsg");
+$("#btnLimit").onclick = () => send("/api/limit", { value: Number($("#limitVal").value) }, "limitMsg");
+
+// ---------------- digər səhifələr ----------------
+const chipFor = (sev) => `<span class="chip ${sev === "HIGH" ? "bad" : sev === "MEDIUM" ? "warn" : "info"}">${sev}</span>`;
+async function loadSecurity() {
+  const j = await (await fetch("/api/security")).json();
+  $("#cHigh").textContent = j.counts.HIGH || 0; $("#cMed").textContent = j.counts.MEDIUM || 0; $("#cInfo").textContent = j.counts.INFO || 0;
+  $("#alertRows").innerHTML = j.alerts.length ? j.alerts.map((a) =>
+    `<tr><td class="mono">${esc((a.time || "").slice(11, 19))}</td><td>${chipFor(a.severity)}</td><td><b class="mono" style="font-size:12.5px">${esc(a.type)}</b><br>${esc(a.message)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="hint">Hələ xəbərdarlıq yoxdur.</td></tr>`;
+  $("#auditLog").innerHTML = j.audit.length ? j.audit.map((r) => {
+    const res = String(r.result || ""); const cls = res.startsWith("OK") ? "good" : res.startsWith("DENIED") ? "bad" : "wr";
+    const who = r.user || r.app || (r.note ? String(r.note).slice(0, 48) : ""); const extra = r.node ? " " + r.node.replace("Factory.", "") : "";
+    return `<div><span class="t">${esc((r.time || "").slice(11, 19))}</span> <span class="${cls}">${esc(r.category)}</span> ${esc(who)}${esc(extra)} <span class="${cls}">${esc(res.slice(0, 40))}</span></div>`;
+  }).join("") : "";
+}
+async function loadTests() {
+  const j = await (await fetch("/api/tests")).json();
+  const rows = j.redteam || [];
+  $("#rtRows").innerHTML = rows.length ? rows.map((r) =>
+    `<tr><td>${r.id}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.scenario)}</td><td>${esc(r.expected)}</td><td class="mono" style="font-size:12px">${esc(r.actual)}</td><td>${r.status === "PASS" ? '<span class="chip ok">✔ Keçdi</span>' : '<span class="chip bad">✘ Zəiflik</span>'}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="hint">Testlər hələ icra edilməyib (scripts/06_redteam.sh).</td></tr>`;
+  const pass = rows.filter((r) => r.status === "PASS").length;
+  $("#rtNote").textContent = rows.length ? `${pass} / ${rows.length} test uğurla keçdi: müdafiə mexanizmləri hücumu dayandırdı. Son icra: ${rows[rows.length - 1].time}` : "";
+  const m = j.rbac;
+  if (m) {
+    $("#rbacRows").innerHTML = ["observer", "operator", "admin"].map((u) => {
+      const tds = m.columns.map((c) => { const x = m.cells[u][c];
+        return `<td><span class="chip ${x.allowed ? "ok" : "bad"}">${x.allowed ? "✔ icazə verildi" : "✘ rədd edildi"}</span><div class="small mono">${x.allowed ? "Good" : esc(x.result)}</div></td>`; }).join("");
+      return `<tr><td><b>${u}</b></td>${tds}</tr>`;
+    }).join("");
+    const bad = Object.values(m.cells).flatMap((o) => Object.values(o)).filter((x) => x.allowed !== x.expected).length;
+    $("#rbacNote").textContent = bad ? `${bad} xana gözlənilən matrislə uyğun gəlmir.` : "Real nəticə planlaşdırılan icazə matrisi ilə tam üst-üstə düşür.";
+  } else { $("#rbacRows").innerHTML = `<tr><td colspan="4" class="hint">RBAC testi hələ icra edilməyib (scripts/05_rbac.sh).</td></tr>`; }
+}
+const certRows = (l) => l.length ? l.map((c) => `<tr><td><b>${esc(c.cn)}</b><div class="small">${esc(c.file.slice(0, 26))}</div></td><td class="mono" style="font-size:11.5px">${esc(c.sha256)}</td><td>${esc(c.not_after)}</td></tr>`).join("")
+  : `<tr><td colspan="3" class="hint">boşdur</td></tr>`;
+const epRows = (l) => Array.isArray(l) ? l.map((e) => {
+  const bad = e.policy === "None" || e.tokens.includes("Anonymous");
+  return `<tr><td><span class="chip ${e.policy === "None" ? "bad" : "ok"}">${esc(e.policy)}</span></td><td>${esc(e.mode)}</td><td class="${e.tokens.includes("Anonymous") ? "" : ""}">${e.tokens.map((t) => `<span class="chip ${t === "Anonymous" ? "bad" : "info"}">${esc(t)}</span>`).join(" ")}</td></tr>`;
+}).join("") : `<tr><td colspan="3" class="hint">${esc(l && l.error)}</td></tr>`;
+async function loadCerts() {
+  const j = await (await fetch("/api/certs")).json();
+  $("#trustedRows").innerHTML = certRows(j.server_trusted);
+  $("#rejectedRows").innerHTML = certRows(j.server_rejected);
+  $("#rejNote").textContent = j.server_rejected.length ? "Admin barmaq izini yoxlayıb sertifikatı trusted qovluğuna köçürə bilər." : "Hazırda rədd edilmiş sertifikat yoxdur.";
+  $("#epSecure").innerHTML = epRows(j.endpoints.secure);
+  $("#epInsecure").innerHTML = epRows(j.endpoints.insecure);
+}
+function loadTab() {
+  if (tab === "security") loadSecurity(); else if (tab === "redteam" || tab === "rbac") loadTests(); else if (tab === "certs") loadCerts();
+}
+setTab(tab);
+poll(); setInterval(poll, 1000); setInterval(() => { if (tab === "security") loadSecurity(); }, 2000);
+</script>
+</body>
+</html>

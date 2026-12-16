@@ -1,27 +1,49 @@
-"""Server, klient və MITM üçün ortaq köməkçi funksiyalar."""
+"""Server, klient, dashboard və monitorinq üçün ortaq köməkçi funksiyalar."""
 import json
 import os
-import sys
 import time
+from collections import deque
 from pathlib import Path
 
 PKI = Path(os.environ.get("PKI_DIR", "/pki"))
 LOGS = Path(os.environ.get("LOG_DIR", "/logs"))
 
-NS_URI = "urn:opcua-lab:reaktor"
+NS_URI = "urn:opcua-lab:watertank"
 PORT = 4840
 
-# Proses dəyərləri (server tərəfi). Temperature bilərəkdən sabit saxlanılır ki,
-# MITM təcrübəsində dəyişdirilən bayt ardıcıllığını izləmək asan olsun.
-TEMPERATURE = 95.0
-SETPOINT = 90.0
+# Adres məkanı (Address Space):
+#   Factory
+#    |-- Tank      : WaterLevel, Temperature, LevelAlarm
+#    |-- Pump      : Status, Start
+#    `-- Security  : Alarm, AccessLog, HighLevelLimit
+NODE_LEVEL = "Factory.Tank.WaterLevel"
+NODE_TEMP = "Factory.Tank.Temperature"
+NODE_LEVEL_ALARM = "Factory.Tank.LevelAlarm"
+NODE_PUMP_STATUS = "Factory.Pump.Status"
+NODE_PUMP_START = "Factory.Pump.Start"
+NODE_SEC_ALARM = "Factory.Security.Alarm"
+NODE_ACCESSLOG = "Factory.Security.AccessLog"
+NODE_HIGH_LIMIT = "Factory.Security.HighLevelLimit"
 
-NODE_TEMPERATURE = "Reaktor1.Temperature"
-NODE_PRESSURE = "Reaktor1.Pressure"
-NODE_LEVEL = "Reaktor1.Level"
-NODE_SETPOINT = "Reaktor1.SetpointTemperature"
-NODE_VALVE = "Reaktor1.ValveOpen"
-NODE_MESSAGE = "Reaktor1.OperatorMessage"
+# İstifadəçilər və onların rolları (parollar lab.env faylından gəlir)
+ROLES = {"observer": "Observer", "operator": "Operator", "admin": "Administrator"}
+
+# Hansı istifadəçi hansı düyünə YAZA bilər (RBAC icazə matrisi). Oxumaq hamıya açıqdır.
+WRITE_RIGHTS = {
+    NODE_PUMP_START: {"operator", "admin"},
+    NODE_HIGH_LIMIT: {"admin"},
+}
+
+# Zəif serverdə su səviyyəsi bilərəkdən sabit saxlanılır ki, MITM təcrübəsində
+# dəyişdirilən baytları izləmək asan olsun.
+FROZEN_LEVEL = 85.0
+
+RESULTS = LOGS / "redteam.json"
+RBAC_RESULTS = LOGS / "rbac.json"
+ALERTS = LOGS / "alerts.jsonl"
+
+# Son audit hadisələri (server bunları Security/AccessLog və Security/Alarm düyünlərinə yazır)
+RECENT = deque(maxlen=50)
 
 # Rənglər (terminalda oxunaqlı ekran görüntüləri üçün)
 _NO_COLOR = bool(os.environ.get("NO_COLOR"))
@@ -92,7 +114,20 @@ def audit(profile: str, category: str, **fields) -> None:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     except OSError:
         pass
+    RECENT.append((time.time(), rec))
     result = str(fields.get("result", ""))
     colour = green if result.startswith("OK") else red if result.startswith("DENIED") else yellow
     body = " ".join(f"{k}={v}" for k, v in fields.items())
     print(f"{dim(rec['time'])} {cyan('AUDIT')} [{category}] {colour(body)}", flush=True)
+
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def save_json(path: Path, data) -> None:
+    LOGS.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

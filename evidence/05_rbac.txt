@@ -1,0 +1,20 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 5: RBAC - hər rol üç əməliyyatı real olaraq sınayır
+══════════════════════════════════════════════════════════════════════════════
+» Observer yalnız oxuya bilər, Operator nasosu idarə edə bilər, Administrator konfiqurasiyanı da dəyişə bilər.
+$ python scenarios.py rbac
+RBAC icazə matrisi: hər rol real olaraq üç əməliyyatı sınayır
+
+İstifadəçi (rol)          Read (WaterLevel)         Write (Pump.Start)        Write (HighLevelLimit)    
+observer (Observer)       İCAZƏ VERİLDİ             RƏDD (AccessDenied)       RƏDD (AccessDenied)       
+operator (Operator)       İCAZƏ VERİLDİ             İCAZƏ VERİLDİ             RƏDD (AccessDenied)       
+admin (Administrator)     İCAZƏ VERİLDİ             İCAZƏ VERİLDİ             İCAZƏ VERİLDİ             
+
+Real nəticə gözlənilən icazə matrisi ilə TAM UYĞUNDUR
+
+» Server rədd etdiyi əməliyyatları audit jurnalına yazıb (authorization):
+$ docker compose logs plc-secure | grep authorization
+2026-12-16 19:38:23Z AUDIT [authorization] user=observer role=Observer action=Write node=Factory.Pump.Start result=DENIED reason=BadUserAccessDenied: bu rolun həmin düyünə ya
+2026-12-16 19:38:23Z AUDIT [authorization] user=observer role=Observer action=Write node=Factory.Security.HighLevelLimit result=DENIED reason=BadUserAccessDenied: bu rolun hə
+2026-12-16 19:38:24Z AUDIT [authorization] user=operator role=Operator action=Write node=Factory.Security.HighLevelLimit result=DENIED reason=BadUserAccessDenied: bu rolun hə

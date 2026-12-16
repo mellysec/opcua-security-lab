@@ -1,62 +1,61 @@
 
 ══════════════════════════════════════════════════════════════════════════════
-  ADDIM 8: MITM hücumu - hücumçu klient ilə server arasında dayanır
+  ADDIM 9: MITM hücumu - hücumçu klient ilə server arasında dayanır
 ══════════════════════════════════════════════════════════════════════════════
-» Hücumçu proksi (mitm:4840) real serverə yönələn trafiki ötürür və serverdən gələn cavabdakı temperatur dəyərini (95.0) saxta 25.0 ilə əvəz etməyə çalışır.
-» Məqsəd: operator ekranında reaktor 'normal' görünsün, əslində isə 95 °C-dir.
+» Hücumçu proksi (mitm:4840) real serverə yönələn trafiki ötürür və serverdən gələn cavabdakı su səviyyəsini (85.0) saxta 20.0 ilə əvəz etməyə çalışır.
+» Məqsəd: operator çənin demək olar ki, boş olduğunu görüb nasosu işə salsın, çən isə əslində doludur (daşma təhlükəsi).
+» Təcrübənin izlənməsi asan olsun deyə plc-secure serverində su səviyyəsi müvəqqəti olaraq 85.0-da dondurulur.
 
 
 ══════════════════════════════════════════════════════════════════════════════
-  ADDIM 8a: ŞİFRƏSİZ kanal (None) - hücum
+  ADDIM 9a: ŞİFRƏSİZ kanal (None) - hücum
 ══════════════════════════════════════════════════════════════════════════════
 $ klient birbaşa serverdən oxuyur (hücum yoxdur):
   Bağlantı : UĞURLU
-  Oxundu   : Temperature          = 95.0
-  Oxundu   : SetpointTemperature  = 77.0
+  Oxundu   : WaterLevel       = 85.0
 $ klient eyni serverdən, lakin hücumçu proksi (mitm) vasitəsilə oxuyur:
   Bağlantı : UĞURLU
-  Oxundu   : Temperature          = 25.0
-  Oxundu   : SetpointTemperature  = 77.0
-[MITM] klient qoşuldu 172.21.0.5 -> plc-insecure:4840   rejim=tamper
-[MITM] serverdən gələn mesajda 95.0 dəyəri TAPILDI və 25.0 ilə əvəz edildi (1x)
-[MITM] bağlantı bağlandı. klient->server 1404 bayt, server->klient 1525 bayt
+  Oxundu   : WaterLevel       = 20.0
+[MITM] klient qoşuldu 172.21.0.7 -> plc-insecure:4840   rejim=tamper
+[MITM] serverdən gələn mesajda 85.0 dəyəri TAPILDI və 20.0 ilə əvəz edildi (1x)
+[MITM] bağlantı bağlandı. klient->server 1775 bayt, server->klient 1797 bayt
 [MITM] dəyişdirilmiş mesaj sayı: 1
-[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#None | opc.tcp://mitm:4840 | urn:opcua-lab:plc-insecure% | urn:freeopcua.github.io:python:server | Reaktor-1 PLC (insecure) | http://opcfoundation.org/UA/
-   -> NƏTİCƏ: operator 25.0 görür, real dəyər isə 95.0. Heç bir xəta yoxdur - hücum KƏŞF EDİLMƏDİ.
+[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#None | opc.tcp://mitm:4840 | urn:opcua-lab:plc-insecure% | urn:freeopcua.github.io:python:server | ni PLC (insecure) | http://opcfoundation.org/UA/
+   -> NƏTİCƏ: operator 20.0 görür, real səviyyə isə 85.0. Heç bir xəta yoxdur - hücum KƏŞF EDİLMƏDİ.
 
 ══════════════════════════════════════════════════════════════════════════════
-  ADDIM 8b: SADƏCƏ İMZA (Basic256Sha256 / Sign) - dəyər görünür, lakin dəyişdirmə aşkarlanır
+  ADDIM 9b: SADƏCƏ İMZA (Basic256Sha256 / Sign) - dəyər görünür, lakin dəyişdirmə aşkarlanır
 ══════════════════════════════════════════════════════════════════════════════
 $ klient (Sign rejimi, istifadəçi operator) proksi vasitəsilə qoşulur:
   Bağlantı : UĞURSUZ  -> BÜTÖVLÜK POZUNTUSU: mesajın imzası yanlışdır (InvalidSignature) -> saxtalaşdırma aşkarlandı, klient bağlantını kəsdi
-[MITM] klient qoşuldu 172.21.0.5 -> plc-secure:4840   rejim=tamper
-[MITM] serverdən gələn mesajda 95.0 dəyəri TAPILDI və 25.0 ilə əvəz edildi (1x)
-[MITM] bağlantı bağlandı. klient->server 3891 bayt, server->klient 8905 bayt
+[MITM] klient qoşuldu 172.21.0.7 -> plc-secure:4840   rejim=tamper
+[MITM] serverdən gələn mesajda 85.0 dəyəri TAPILDI və 20.0 ilə əvəz edildi (1x)
+[MITM] bağlantı bağlandı. klient->server 3912 bayt, server->klient 8907 bayt
 [MITM] dəyişdirilmiş mesaj sayı: 1
-[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256 | OPC UA Lab1 | plc-secure0 | 261215185751Z | 271215185751Z071 | http://opcfoundation.org/UA/
+[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256 | OPC UA Lab1 | plc-secure0 | 261216193758Z | 271216193758Z071 | http://opcfoundation.org/UA/
    -> imza dəyişikliyi aşkar etdi: klient saxta mesajı RƏDD ETDİ. (Lakin Sign rejimində dəyərlər hələ də oxunur - məxfilik yoxdur.)
 
 ══════════════════════════════════════════════════════════════════════════════
-  ADDIM 8c: İMZA + ŞİFRƏLƏMƏ (SignAndEncrypt) - hücumçu dəyəri tapa bilmir
+  ADDIM 9c: İMZA + ŞİFRƏLƏMƏ (SignAndEncrypt) - hücumçu dəyəri tapa bilmir
 ══════════════════════════════════════════════════════════════════════════════
 $ klient (SignAndEncrypt, Basic256Sha256) proksi vasitəsilə qoşulur:
   Bağlantı : UĞURLU
-  Oxundu   : Temperature          = 95.0
-  Oxundu   : SetpointTemperature  = 88.0
-[MITM] klient qoşuldu 172.21.0.5 -> plc-secure:4840   rejim=tamper
-[MITM] bağlantı bağlandı. klient->server 4874 bayt, server->klient 9652 bayt
+  Oxundu   : WaterLevel       = 85.0
+[MITM] klient qoşuldu 172.21.0.7 -> plc-secure:4840   rejim=tamper
+[MITM] bağlantı bağlandı. klient->server 5443 bayt, server->klient 10116 bayt
 [MITM] dəyişdirilmiş mesaj sayı: 0
-[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256 | OPC UA Lab1 | plc-secure0 | 261215185751Z | 271215185751Z071 | =43U)W{;
-   -> hücumçu 95.0 dəyərini trafikdə TAPA BİLMƏDİ (şifrəli), dəyişdirmə baş vermədi; klient real dəyəri oxudu.
+[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256 | OPC UA Lab1 | plc-secure0 | 261216193758Z | 271216193758Z071 | SAnAc'y
+   -> hücumçu 85.0 dəyərini trafikdə TAPA BİLMƏDİ (şifrəli), dəyişdirmə baş vermədi; klient real dəyəri oxudu.
 
 ══════════════════════════════════════════════════════════════════════════════
-  ADDIM 8d: SignAndEncrypt - 'kor' dəyişdirmə (hücumçu oxumadan bayt pozur)
+  ADDIM 9d: SignAndEncrypt - 'kor' dəyişdirmə (hücumçu oxumadan bayt pozur)
 ══════════════════════════════════════════════════════════════════════════════
 $ klient proksi vasitəsilə qoşulur:
   Bağlantı : UĞURSUZ  -> BÜTÖVLÜK POZUNTUSU: mesajın imzası yanlışdır (InvalidSignature) -> saxtalaşdırma aşkarlandı, klient bağlantını kəsdi
-[MITM] klient qoşuldu 172.21.0.5 -> plc-secure:4840   rejim=blind
+[MITM] klient qoşuldu 172.21.0.7 -> plc-secure:4840   rejim=blind
 [MITM] mesajın içində 1 bit çevrildi (baytlar oxunmadan, 'kor' dəyişdirmə), mesaj #3
-[MITM] bağlantı bağlandı. klient->server 2874 bayt, server->klient 8468 bayt
+[MITM] bağlantı bağlandı. klient->server 2883 bayt, server->klient 8468 bayt
 [MITM] dəyişdirilmiş mesaj sayı: 1
-[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256 | OPC UA Lab1 | plc-secure0 | 261215185751Z | 271215185751Z071 | }*V%Z}r
+[MITM] hücumçunun trafikdə OXUYA BİLDİYİ mətnlər: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256 | OPC UA Lab1 | plc-secure0 | 261216193758Z | 271216193758Z071 | M<i7(3_/
    -> mesajın bütövlüyü pozuldu, klient mesajı RƏDD ETDİ. Bütövlük (integrity) qorunur.
+✔ plc-secure normal rejimə qaytarıldı (su səviyyəsi yenidən prosesə görə dəyişir)

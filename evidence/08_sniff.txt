@@ -1,0 +1,95 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 8a: ŞİFRƏSİZ kanal (SecurityPolicy=None) - hücumçu trafiki dinləyir
+══════════════════════════════════════════════════════════════════════════════
+» tcpdump serverin şəbəkə interfeysində trafiki yazır; klient 'admin' kimi daxil olub dəyərləri oxuyur və nasosu işə salır.
+✔ trafik captures/none.pcap faylına yazıldı  (7011 bayt)
+
+$ tshark -r captures/none.pcap -Y opcua            # paketlərin siyahısı (OPC UA protokolu avtomatik tanınır)
+    4   0.000681   172.21.0.6 → 172.21.0.3   OpcUa 125 Hello message
+    6   0.000952   172.21.0.3 → 172.21.0.6   OpcUa 94 Acknowledge message
+    8   0.002484   172.21.0.6 → 172.21.0.3   OpcUa 198 OpenSecureChannel message
+    9   0.002825   172.21.0.3 → 172.21.0.6   OpcUa 201 OpenSecureChannel message
+   10   0.005983   172.21.0.6 → 172.21.0.3   OpcUa 340 UA Secure Conversation Message: CreateSessionRequest
+   11   0.006657   172.21.0.3 → 172.21.0.6   OpcUa 654 UA Secure Conversation Message: CreateSessionResponse
+   12   0.010893   172.21.0.6 → 172.21.0.3   OpcUa 247 UA Secure Conversation Message: ActivateSessionRequest
+   13   0.011692   172.21.0.3 → 172.21.0.6   OpcUa 162 UA Secure Conversation Message: ActivateSessionResponse
+   14   0.013736   172.21.0.6 → 172.21.0.3   OpcUa 159 UA Secure Conversation Message: ReadRequest
+   15   0.014124   172.21.0.3 → 172.21.0.6   OpcUa 241 UA Secure Conversation Message: ReadResponse
+   16   0.015185   172.21.0.6 → 172.21.0.3   OpcUa 185 UA Secure Conversation Message: ReadRequest
+   17   0.015507   172.21.0.3 → 172.21.0.6   OpcUa 156 UA Secure Conversation Message: ReadResponse
+   18   0.015850   172.21.0.6 → 172.21.0.3   OpcUa 186 UA Secure Conversation Message: ReadRequest
+   19   0.016073   172.21.0.3 → 172.21.0.6   OpcUa 156 UA Secure Conversation Message: ReadResponse
+   20   0.016373   172.21.0.6 → 172.21.0.3   OpcUa 185 UA Secure Conversation Message: ReadRequest
+   21   0.016675   172.21.0.3 → 172.21.0.6   OpcUa 158 UA Secure Conversation Message: ReadResponse
+   22   0.016997   172.21.0.6 → 172.21.0.3   OpcUa 181 UA Secure Conversation Message: ReadRequest
+   23   0.017205   172.21.0.3 → 172.21.0.6   OpcUa 159 UA Secure Conversation Message: ReadResponse
+   ...
+
+» Hücumçu ActivateSession sorğusundan istifadəçi adı və parolu çıxarır:
+$ tshark -r captures/none.pcap -Y opcua.Password -T fields -e opcua.UserName -e opcua.Password
+admin	61646d696e
+$ echo 61646d696e | xxd -r -p       # hex -> mətn
+admin
+   -> parol AÇIQ MƏTNLƏ ələ keçdi (EncryptionAlgorithm = Null)
+
+» Hücumçu proses dəyərlərini də oxuyur (Double tipli dəyərlər: su səviyyəsi, temperatur, limit):
+$ tshark -r captures/none.pcap -Y opcua.Double -T fields -e frame.number -e opcua.Double
+17	85
+19	18.34
+27	120
+
+» Trafikdən oxunan mətnlər (düyün adları):
+$ strings -n 6 captures/none.pcap | grep -E 'Factory|username|admin'
+username
+username
+Factory.Tank.WaterLevel
+Factory.Tank.Temperature
+Factory.Tank.LevelAlarm
+Factory.Pump.Status
+Factory.Pump.Start
+Factory.Security.HighLevelLimit
+Factory.Security.Alarm
+Factory.Security.AccessLog
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 8b: ŞİFRƏLİ kanal (Aes256_Sha256_RsaPss / SignAndEncrypt) - eyni hücumçu
+══════════════════════════════════════════════════════════════════════════════
+✔ trafik captures/secure.pcap faylına yazıldı  (23931 bayt)
+
+$ tshark -r captures/secure.pcap -Y opcua
+    1   0.000000   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+    2   0.001067   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+    4   1.003375   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+    5   1.004368   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+    7   2.006755   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+    8   2.007726   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   10   3.010151   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   11   3.010992   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   13   4.013940   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   14   4.015143   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   16   5.017592   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   17   5.018517   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   19   6.020350   172.21.0.5 → 172.21.0.4   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   20   6.021034   172.21.0.4 → 172.21.0.5   OpcUa 210 UA Secure Conversation Message: ServiceId 0
+   ...
+
+» Eyni çıxarma cəhdləri:
+$ tshark -r captures/secure.pcap -Y opcua.Password -T fields -e opcua.UserName -e opcua.Password
+   [boş]  -> istifadəçi adı və parol OXUNMUR (mesaj şifrələnib)
+$ tshark -r captures/secure.pcap -Y opcua.Double -T fields -e opcua.Double
+   [boş]  -> proses dəyərləri OXUNMUR
+$ strings -n 6 captures/secure.pcap | grep -E 'Factory|username|operator'
+
+   (boş) -> düyün adları, istifadəçi adı görünmür. Yalnız əl sıxma (handshake) metadatası açıqdır:
+$ strings -n 8 captures/secure.pcap | grep -E 'opcfoundation|urn:|opc.tcp'
+http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss
+opc.tcp://plc-secure:4840
+urn:opcua-lab:client-hmi
+urn:opcua-lab:plc-secure
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 8c: Test 7 (Information Disclosure) - avtomatik qiymətləndirmə
+══════════════════════════════════════════════════════════════════════════════
+✔ şifrəli kanalda parol, istifadəçi adı və proses dəyərləri oxunmadı -> müdafiə işlədi
+$ python scenarios.py record 7 PASS ...

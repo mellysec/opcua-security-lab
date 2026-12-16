@@ -1,0 +1,56 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 10a: Təhlükəsiz serverin audit jurnalı (logs/audit-plc-secure.log)
+══════════════════════════════════════════════════════════════════════════════
+» Hər autentifikasiya, sertifikat yoxlaması, avtorizasiya rədd edilməsi və yazma əməliyyatı qeyd olunur.
+$ python3 scripts/fmt_audit.py logs/audit-plc-secure.log 12
+VAXT (UTC)           KATEQORİYA      İSTİFADƏÇİ / TƏTBİQ              NƏTİCƏ   İZAHAT
+2026-12-16 19:38:58  certificate     urn:opcua-lab:client-rogue       OK       
+2026-12-16 19:38:58  authentication  operator (Operator)              OK       yeni client sessiyası açıldı
+2026-12-16 19:39:21  certificate     urn:opcua-lab:client-hmi         OK       
+2026-12-16 19:39:22  authentication  operator (Operator)              OK       yeni client sessiyası açıldı
+2026-12-16 19:39:22  write           operator                         OK       Factory.Pump.Start = False
+2026-12-16 19:39:37  startup         -                                -        server işə düşdü, 4 endpoint (hamısı imzalı/şifrəli)
+2026-12-16 19:39:56  certificate     urn:opcua-lab:client-hmi         OK       
+2026-12-16 19:39:56  authentication  operator (Operator)              OK       yeni client sessiyası açıldı
+2026-12-16 19:40:08  certificate     urn:opcua-lab:client-hmi         OK       
+2026-12-16 19:40:08  authentication  operator (Operator)              OK       yeni client sessiyası açıldı
+2026-12-16 19:40:16  certificate     urn:opcua-lab:client-hmi         OK       
+2026-12-16 19:40:24  startup         -                                -        server işə düşdü, 4 endpoint (hamısı imzalı/şifrəli)
+
+» Yalnız RƏDD EDİLMİŞ cəhdlər (hücum izləri):
+$ python3 scripts/fmt_audit.py logs/audit-plc-secure.log --denied 8
+VAXT (UTC)           KATEQORİYA      İSTİFADƏÇİ / TƏTBİQ              NƏTİCƏ   İZAHAT
+2026-12-16 19:38:23  authorization   observer (Observer)              DENIED   Write: Factory.Pump.Start  (yazma icazəsi yoxdur)
+2026-12-16 19:38:23  authorization   observer (Observer)              DENIED   Write: Factory.Security.HighLevelLimit  (yazma icazəsi yoxdur)
+2026-12-16 19:38:24  authorization   operator (Operator)              DENIED   Write: Factory.Security.HighLevelLimit  (yazma icazəsi yoxdur)
+2026-12-16 19:38:27  certificate     urn:opcua-lab:client-rogue       DENIED   BadCertificateUntrusted
+2026-12-16 19:38:28  authorization   observer (Observer)              DENIED   Write: Factory.Pump.Start  (yazma icazəsi yoxdur)
+2026-12-16 19:38:37  certificate     urn:opcua-lab:client-expired     DENIED   BadCertificateTimeInvalid
+2026-12-16 19:38:38  authentication  operator                         DENIED   BadUserAccessDenied: yanlış istifadəçi/parol
+2026-12-16 19:38:56  certificate     urn:opcua-lab:client-rogue       DENIED   BadCertificateUntrusted
+
+══════════════════════════════════════════════════════════════════════════════
+  ADDIM 10b: Blue Team aşkarlama proqramı (soc-monitor) - audit jurnalını oxuyub xəbərdarlıq verir
+══════════════════════════════════════════════════════════════════════════════
+$ docker compose logs soc-monitor
+19:38:24 [!] SECURITY ALERT HIGH BadUserAccessDenied        İcazəsiz əməliyyat: operator (Operator) -> Factory.Security.HighLevelLimit
+19:38:24 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: admin (Administrator)
+19:38:24 [i] INFO     PUMP_COMMAND               Nasos komandası: admin -> Pump.Start = False
+19:38:24 [!] SECURITY ALERT MEDIUM CONFIG_CHANGE              Administrator konfiqurasiyanı dəyişdi: Factory.Security.HighLevelLimit = 90.0 (admin)
+19:38:27 [!] SECURITY ALERT HIGH BadCertificateUntrusted    Naməlum sertifikatla bağlantı cəhdi: urn:opcua-lab:client-rogue (EDBCFFEB995AA057...)
+19:38:28 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: operator (Operator)
+19:38:28 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: observer (Observer)
+19:38:28 [!] SECURITY ALERT HIGH BadUserAccessDenied        İcazəsiz əməliyyat: observer (Observer) -> Factory.Pump.Start
+19:38:37 [!] SECURITY ALERT MEDIUM BadCertificateTimeInvalid  Vaxtı bitmiş sertifikatla bağlantı cəhdi: urn:opcua-lab:client-expired
+19:38:38 [!] SECURITY ALERT MEDIUM AUTH_FAILURE               Uğursuz autentifikasiya cəhdi (BadUserAccessDenied): istifadəçi 'operator'
+19:38:56 [!] SECURITY ALERT HIGH BadCertificateUntrusted    Naməlum sertifikatla bağlantı cəhdi: urn:opcua-lab:client-rogue (EDBCFFEB995AA057...)
+19:38:58 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: operator (Operator)
+19:39:22 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: operator (Operator)
+19:39:22 [i] INFO     PUMP_COMMAND               Nasos komandası: operator -> Pump.Start = False
+19:39:56 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: operator (Operator)
+19:40:08 [i] INFO     NEW_CLIENT                 Yeni client qoşuldu: operator (Operator)
+
+» Xəbərdarlıqların sayı (severity üzrə):
+$ python3 -c ... logs/alerts.jsonl
+  YÜKSƏK (HIGH): 6    ORTA (MEDIUM): 3    MƏLUMAT (INFO): 13

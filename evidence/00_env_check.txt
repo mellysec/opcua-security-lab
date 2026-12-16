@@ -18,6 +18,7 @@ Server: 29.9.2  OS: Docker Desktop
   ADDIM 0b: Laboratoriya layihəsinin strukturu
 ══════════════════════════════════════════════════════════════════════════════
 $ ls -1
+README.md
 app
 captures
 docker
@@ -28,12 +29,16 @@ logs
 pki
 scripts
 $ find app docker scripts docker-compose.yml -type f | sort
+app/browse.py
 app/common.py
+app/detector.py
 app/discover.py
+app/hmi_dashboard.py
 app/lab_client.py
 app/mitm_proxy.py
 app/scenarios.py
 app/server.py
+app/static/index.html
 docker-compose.yml
 docker/app.Dockerfile
 docker/sniffer.Dockerfile
@@ -42,11 +47,12 @@ scripts/01_make_pki.sh
 scripts/02_start.sh
 scripts/03_discover.sh
 scripts/04_insecure_attack.sh
-scripts/05_secure_tests.sh
-scripts/06_trust_demo.sh
-scripts/07_sniff.sh
-scripts/08_mitm.sh
-scripts/09_audit.sh
+scripts/05_rbac.sh
+scripts/06_redteam.sh
+scripts/07_trust_demo.sh
+scripts/08_sniff.sh
+scripts/09_mitm.sh
+scripts/10_audit.sh
 scripts/99_stop.sh
 scripts/_common.sh
 scripts/fmt_audit.py

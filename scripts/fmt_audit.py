@@ -17,7 +17,7 @@ if denied_only:
 if limit:
     rows = rows[-limit:]
 
-print(f"{CYN}{'VAXT (UTC)':<20} {'KATEQORİYA':<15} {'İSTİFADƏÇİ / TƏTBİQ':<28} {'NƏTİCƏ':<8} İZAHAT{N}")
+print(f"{CYN}{'VAXT (UTC)':<20} {'KATEQORİYA':<15} {'İSTİFADƏÇİ / TƏTBİQ':<32} {'NƏTİCƏ':<8} İZAHAT{N}")
 for r in rows:
     who = r.get("user") or r.get("app") or "-"
     if r.get("role"):
@@ -26,9 +26,14 @@ for r in rows:
     colour = GRN if res.startswith("OK") else RED if res.startswith("DENIED") else YEL
     extra = r.get("reason") or r.get("note") or ""
     if r.get("node"):
-        extra = f"{r['node'].split(';s=')[-1]} = {r.get('value')}"
+        extra = r["node"].split(";s=")[-1]
+        if r.get("value") is not None:
+            extra += f" = {r['value']}"
+        elif res.startswith("DENIED"):
+            extra += "  (yazma icazəsi yoxdur)"
     if r.get("action"):
         extra = f"{r['action']}: {extra}"
     if r.get("category") == "startup":
-        extra = f"endpoint-lər: {r.get('endpoints', '')}"
-    print(f"{DIM}{r['time'][:19]:<20}{N} {r['category']:<15} {who[:27]:<28} {colour}{res.split()[0][:8]:<8}{N} {extra}")
+        n_ep = len([e for e in str(r.get("endpoints", "")).split(",") if e])
+        extra = f"server işə düşdü, {n_ep} endpoint (hamısı imzalı/şifrəli)"
+    print(f"{DIM}{r['time'][:19]:<20}{N} {r['category']:<15} {who[:31]:<32} {colour}{res.split()[0][:8]:<8}{N} {extra}")
